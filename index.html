@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NLP Reviewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; padding: 0; }
+  :root {
+    --ink: #111111;
+    --paper: #fbfaf6;
+    --panel: #ffffff;
+    --line: #e3ded4;
+    --line-strong: #c9c1b3;
+    --soft: #f1ede5;
+    --soft-2: #e9f1ef;
+    --muted: #6c665c;
+    --muted-2: #9b9284;
+    --green: #165a39;
+    --red: #9a3030;
+    --blue: #224c6c;
+    --mono: "DM Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    --sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --radius: 8px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.58;
+  }
+  button, input { font: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  .shell {
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+    min-height: 100vh;
+    min-width: 0;
+  }
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background: var(--ink);
+    color: var(--paper);
+    min-width: 0;
+  }
+  .brand {
+    padding: 28px 22px 22px;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .kicker {
+    color: #8c8c8c;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .brand h1 {
+    font-size: 20px;
+    line-height: 1.08;
+    font-weight: 500;
+    letter-spacing: -.02em;
+  }
+  .brand p {
+    color: #929292;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .nav {
+    padding: 12px 0;
+    overflow-y: auto;
+    max-height: calc(100vh - 146px);
+  }
+  .nav-btn {
+    width: 100%;
+    border: 0;
+    border-left: 2px solid transparent;
+    background: transparent;
+    color: #969696;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 22px 10px 20px;
+    text-align: left;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: #181818;
+    color: var(--paper);
+    border-left-color: var(--paper);
+  }
+  .nav-num {
+    color: #555;
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+  .nav-label { font-size: 13px; }
+  main {
+    width: min(1180px, 100%);
+    min-width: 0;
+    padding: 42px clamp(20px, 4vw, 56px) 72px;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+  .head {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 26px;
+  }
+  .eyebrow {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .title {
+    max-width: 860px;
+    font-size: clamp(30px, 5vw, 52px);
+    line-height: .98;
+    font-weight: 300;
+    letter-spacing: -.04em;
+  }
+  .sub {
+    max-width: 800px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    gap: 10px;
+    margin: 24px 0 34px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    min-height: 88px;
+    padding: 15px;
+  }
+  .stat span {
+    display: block;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .stat b {
+    display: block;
+    margin-top: 12px;
+    font-size: 31px;
+    line-height: 1;
+    font-weight: 300;
+    letter-spacing: -.04em;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    margin: 34px 0 13px;
+  }
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .grid {
+    display: grid;
+    gap: 12px;
+  }
+  .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    min-width: 0;
+  }
+  .card.compact { padding: 15px 16px; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .tag::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: currentColor;
+  }
+  .card h3 {
+    font-size: 17px;
+    line-height: 1.25;
+    font-weight: 500;
+    margin-bottom: 7px;
+  }
+  .card p, .card li {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.62;
+  }
+  .card strong { color: var(--ink); font-weight: 600; }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .pill {
+    border: 1px solid var(--line);
+    background: var(--soft);
+    border-radius: 99px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 9px;
+  }
+  .list {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .list li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .66em;
+    width: 5px;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--ink);
+  }
+  .table-wrap {
+    overflow: auto;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 720px;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--soft);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--ink); font-weight: 600; }
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .flow .card { min-height: 120px; }
+  .tools {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .search {
+    flex: 1 1 260px;
+    min-height: 40px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0 13px;
+    background: var(--panel);
+    outline: 0;
+  }
+  .chip {
+    min-height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: var(--panel);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 13px;
+  }
+  .chip:hover, .chip.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .gloss-list {
+    display: grid;
+    gap: 10px;
+  }
+  .gloss {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+  }
+  .gloss-top {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 5px;
+  }
+  .gloss-term {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .gloss-tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .gloss-tag {
+    border: 1px solid var(--line);
+    color: var(--muted);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+  .gloss-def {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .flash-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 14px;
+    align-items: start;
+  }
+  .flash-card {
+    min-height: 290px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: clamp(24px, 6vw, 54px);
+    cursor: pointer;
+    user-select: none;
+  }
+  .flash-card:hover { border-color: var(--ink); }
+  .flash-label {
+    font-family: var(--mono);
+    color: var(--muted-2);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .flash-front {
+    font-size: clamp(26px, 5vw, 46px);
+    line-height: 1.02;
+    font-weight: 300;
+    letter-spacing: -.04em;
+  }
+  .flash-back {
+    display: none;
+    max-width: 720px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .btn {
+    min-height: 40px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .btn:hover { background: var(--soft); }
+  .btn.primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .btn:disabled { cursor: default; opacity: .55; }
+  .quiz-modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 20px;
+  }
+  .mode-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    min-height: 116px;
+    text-align: left;
+    padding: 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .mode-card:hover, .mode-card.active {
+    background: var(--soft);
+    border-color: var(--ink);
+  }
+  .mode-title { font-size: 14px; font-weight: 600; }
+  .mode-meta {
+    display: block;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  .mode-desc {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.42;
+    margin-top: 10px;
+  }
+  .quiz-panel, .result {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .quiz-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .track {
+    flex: 1;
+    height: 3px;
+    background: var(--line);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .fill {
+    width: 0%;
+    height: 100%;
+    background: var(--ink);
+    transition: width .25s ease;
+  }
+  .quiz-meta, .score, .counter {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .question {
+    font-size: clamp(18px, 3vw, 25px);
+    line-height: 1.32;
+    font-weight: 400;
+    letter-spacing: -.02em;
+    margin-bottom: 18px;
+  }
+  .options {
+    display: grid;
+    gap: 9px;
+  }
+  .option {
+    width: 100%;
+    min-height: 54px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
+    text-align: left;
+    align-items: start;
+    padding: 13px 14px;
+  }
+  .option:hover:not(:disabled) {
+    background: var(--soft);
+    border-color: var(--ink);
+  }
+  .option.correct {
+    background: #e7f1ea;
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .option.wrong {
+    background: #f4eaea;
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .letter {
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.8;
+    color: var(--muted-2);
+  }
+  .feedback {
+    display: none;
+    margin-top: 15px;
+    padding: 13px 15px;
+    border-radius: var(--radius);
+    border-left: 3px solid var(--ink);
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .feedback b { color: var(--ink); }
+  .quiz-actions {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .result {
+    display: none;
+    text-align: center;
+    padding: clamp(28px, 6vw, 52px);
+  }
+  .result-num {
+    font-size: clamp(40px, 8vw, 76px);
+    line-height: .95;
+    font-weight: 300;
+    letter-spacing: -.05em;
+  }
+  .result-msg {
+    color: var(--muted);
+    margin: 14px auto 24px;
+    max-width: 560px;
+  }
+  .review-list {
+    text-align: left;
+    display: grid;
+    gap: 9px;
+    margin-top: 22px;
+  }
+  .review-item {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .review-item b { color: var(--ink); }
+  @media (max-width: 1060px) {
+    .shell { grid-template-columns: 1fr; }
+    .side {
+      position: sticky;
+      top: 0;
+      height: auto;
+      z-index: 20;
+      width: 100%;
+      max-width: 100vw;
+      overflow: hidden;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .brand { padding: 14px 16px 10px; }
+    .brand p, .kicker { display: none; }
+    .brand h1 { font-size: 15px; }
+    .nav {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100vw;
+      max-height: none;
+      padding: 0 10px 10px;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      width: auto;
+      border-left: 0;
+      border-bottom: 2px solid transparent;
+      grid-template-columns: auto;
+      white-space: nowrap;
+      border-radius: 6px 6px 0 0;
+      padding: 9px 11px;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      border-left-color: transparent;
+      border-bottom-color: var(--paper);
+    }
+    .nav-num { display: none; }
+    main { padding-top: 28px; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.three, .flow, .quiz-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flash-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    main { padding: 22px 14px 44px; }
+    .stats, .grid.two, .grid.three, .flow, .quiz-modes { grid-template-columns: 1fr; }
+    .stat {
+      min-height: 76px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .stat b { margin-top: 0; font-size: 29px; }
+    .gloss-top { display: grid; }
+    .gloss-tags { justify-content: flex-start; }
+    .quiz-panel { padding: 16px; }
+    .quiz-top, .quiz-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: stretch;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <div class="kicker">CCS 310</div>
+      <h1>Natural Language Processing Reviewer</h1>
+      <p>From your Week 1-5 slides, added notes, tools list, and Quiz 1.</p>
+    </div>
+    <nav class="nav" id="nav" aria-label="Reviewer sections"></nav>
+  </aside>
+  <main>
+    <section class="section active" id="section-overview">
+      <div class="head">
+        <div class="eyebrow">Reviewer Map</div>
+        <h2 class="title">NLP concepts, tasks, tools, POS, n-grams, and smoothing in one place.</h2>
+        <p class="sub">Use the study tabs first, then drill with the glossary, flashcards, Quiz 1, and the Full Review 50.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>source decks</span><b>5</b></div>
+        <div class="stat"><span>study tabs</span><b>8</b></div>
+        <div class="stat"><span>glossary terms</span><b id="gloss-count">0</b></div>
+        <div class="stat"><span>quiz 1</span><b>20</b></div>
+        <div class="stat"><span>full review</span><b>50</b></div>
+      </div>
+      <h3 class="section-title">Core Ideas</h3>
+      <div class="grid three">
+        <article class="card"><div class="tag">NLP</div><h3>Computers working with human language.</h3><p>NLP is a branch of AI at the intersection of computer science and linguistics. It enables computers to understand, interpret, generate, translate, summarize, classify, and answer questions using natural language.</p></article>
+        <article class="card"><div class="tag">Pipeline</div><h3>Clean text, analyze structure, infer meaning.</h3><p>A typical workflow starts with raw text, then preprocessing, POS tagging, lemmatization, parsing or chunking, NER, WSD, coreference, and higher-level tasks.</p></article>
+        <article class="card"><div class="tag">Models</div><h3>From n-grams to LLMs.</h3><p>N-grams estimate next-word probability from fixed windows. LLMs use transformers, attention, and massive corpora to model longer context and semantic patterns.</p></article>
+      </div>
+      <h3 class="section-title">Learning Route</h3>
+      <div class="flow" id="pipeline-cards"></div>
+    </section>
+
+    <section class="section" id="section-fundamentals">
+      <div class="head">
+        <div class="eyebrow">Fundamental Definitions</div>
+        <h2 class="title">The vocabulary your reviewer is built on.</h2>
+        <p class="sub">This tab contains the added fundamental definitions, separated as requested.</p>
+      </div>
+      <div class="grid two" id="fundamental-cards"></div>
+    </section>
+
+    <section class="section" id="section-levels">
+      <div class="head">
+        <div class="eyebrow">Linguistic Knowledge</div>
+        <h2 class="title">What machines need to know to understand language.</h2>
+        <p class="sub">These levels explain why NLP is difficult: language has sound, word structure, grammar, literal meaning, speaker intention, and discourse context.</p>
+      </div>
+      <div class="grid three" id="level-cards"></div>
+    </section>
+
+    <section class="section" id="section-tasks">
+      <div class="head">
+        <div class="eyebrow">Task Categories</div>
+        <h2 class="title">Preprocessing, linguistic analysis, and higher-level NLP tasks.</h2>
+        <p class="sub">This tab organizes the Week 2 task list and the workflow progression.</p>
+      </div>
+      <div class="grid three" id="task-cards"></div>
+      <h3 class="section-title">NLP Workflow</h3>
+      <div class="flow" id="workflow-cards"></div>
+    </section>
+
+    <section class="section" id="section-tools">
+      <div class="head">
+        <div class="eyebrow">NLP Tools</div>
+        <h2 class="title">Python frameworks and what each one is best for.</h2>
+        <p class="sub">This is the separate tools tab requested from your added notes.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tool</th><th>Features</th><th>Common use cases</th><th>Best memory hook</th></tr></thead>
+          <tbody id="tools-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="section-pos">
+      <div class="head">
+        <div class="eyebrow">Week 3</div>
+        <h2 class="title">POS tagging and morphological analysis.</h2>
+        <p class="sub">Covers syntax, morphology, morphemes, POS categories, tagging methods, and stemming vs. lemmatization.</p>
+      </div>
+      <div class="grid two" id="pos-cards"></div>
+      <h3 class="section-title">POS Tagging Techniques</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Technique</th><th>How it works</th><th>Strength</th><th>Limitation</th></tr></thead>
+          <tbody id="pos-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="section-models">
+      <div class="head">
+        <div class="eyebrow">Language Models</div>
+        <h2 class="title">N-grams, LLMs, and smoothing.</h2>
+        <p class="sub">Covers n-gram probability, zero probabilities, Laplace/Add-k, Good-Turing, Kneser-Ney, backoff, interpolation, GPT, and BERT.</p>
+      </div>
+      <div class="grid two" id="model-cards"></div>
+      <h3 class="section-title">Smoothing Techniques</h3>
+      <div class="grid three" id="smooth-cards"></div>
+    </section>
+
+    <section class="section" id="section-glossary">
+      <div class="head">
+        <div class="eyebrow">Definitions</div>
+        <h2 class="title">Glossary of terms from the reviewer.</h2>
+        <p class="sub">Search or filter by category. These terms also power the flashcards.</p>
+      </div>
+      <div class="tools">
+        <input class="search" id="gloss-search" type="search" placeholder="Search terms, definitions, or tags">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="fundamentals">Fundamentals</button>
+        <button class="chip" data-filter="levels">Levels</button>
+        <button class="chip" data-filter="tasks">Tasks</button>
+        <button class="chip" data-filter="tools">Tools</button>
+        <button class="chip" data-filter="pos">POS</button>
+        <button class="chip" data-filter="models">Models</button>
+      </div>
+      <div class="gloss-list" id="gloss-list"></div>
+    </section>
+
+    <section class="section" id="section-flashcards">
+      <div class="head">
+        <div class="eyebrow">Recall Drill</div>
+        <h2 class="title">Flashcards from the glossary.</h2>
+        <p class="sub">Click the card to flip. Filter by category for focused review.</p>
+      </div>
+      <div class="flash-layout">
+        <div class="flash-card" id="flash-card" tabindex="0" role="button" aria-label="Flip flashcard">
+          <div>
+            <div class="flash-label" id="flash-label">term</div>
+            <div class="flash-front" id="flash-front"></div>
+            <div class="flash-back" id="flash-back"></div>
+          </div>
+        </div>
+        <aside class="card">
+          <div class="tag">Controls</div>
+          <p>Choose a category, then move through the deck.</p>
+          <div class="tools" style="margin:14px 0 0;">
+            <button class="chip active flash-filter" data-filter="all">All</button>
+            <button class="chip flash-filter" data-filter="tasks">Tasks</button>
+            <button class="chip flash-filter" data-filter="pos">POS</button>
+            <button class="chip flash-filter" data-filter="models">Models</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+            <button class="btn" id="flash-prev">Prev</button>
+            <button class="btn" id="flash-next">Next</button>
+          </div>
+          <button class="btn primary" id="flash-shuffle" style="width:100%; margin-top:8px;">Shuffle</button>
+          <div class="counter" id="flash-count" style="margin-top:12px;"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="section-quiz">
+      <div class="head">
+        <div class="eyebrow">Quiz Center</div>
+        <h2 class="title">Quiz 1 and Full Review 50.</h2>
+        <p class="sub">Quiz 1 uses your provided 20 questions. Full Review 50 covers all slide decks and added notes. Answer choices are shuffled while preserving the correct key.</p>
+      </div>
+      <div class="quiz-modes" id="quiz-modes"></div>
+      <div class="quiz-panel" id="quiz-panel">
+        <div class="quiz-top">
+          <div class="track"><div class="fill" id="quiz-progress"></div></div>
+          <div class="quiz-meta" id="quiz-meta">Choose a quiz mode</div>
+        </div>
+        <div class="question" id="quiz-question">Select a quiz mode above to begin.</div>
+        <div class="options" id="quiz-options"></div>
+        <div class="feedback" id="quiz-feedback"></div>
+        <div class="quiz-actions">
+          <div class="score" id="quiz-score">Score: 0</div>
+          <button class="btn primary" id="quiz-next" disabled>Start</button>
+        </div>
+      </div>
+      <div class="result" id="quiz-result">
+        <div class="result-num" id="result-num"></div>
+        <p class="result-msg" id="result-msg"></p>
+        <button class="btn primary" id="result-restart">Try Again</button>
+        <div class="review-list" id="review-list"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const navItems = [
+  ["overview", "Overview"],
+  ["fundamentals", "Fundamentals"],
+  ["levels", "Levels"],
+  ["tasks", "Tasks"],
+  ["tools", "Tools"],
+  ["pos", "POS & Morphology"],
+  ["models", "N-grams & Smoothing"],
+  ["glossary", "Glossary"],
+  ["flashcards", "Flashcards"],
+  ["quiz", "Quiz"]
+];
+
+const fundamentals = [
+  ["Natural Language Processing", "A branch of AI and computational linguistics that makes human language accessible to computers so they can understand, interpret, generate, translate, summarize, classify, and answer questions."],
+  ["Natural Language", "Human communication languages such as English, Tagalog, Spanish, or Chinese. They are rich, complex, ambiguous, culture-dependent, and always evolving."],
+  ["Alphabet", "A finite, non-empty set of symbols or characters."],
+  ["Word / String", "In formal language theory, a word is any finite string over an alphabet. In NLP, a string is any character sequence, while a word is a meaningful recognized sequence in a language."],
+  ["Formal Language", "A set of strings formed from a finite set of symbols called an alphabet."],
+  ["Language Processing", "The general act of analyzing or manipulating language, including human language processing and computational language processing."],
+  ["Computational Linguistics", "The study of language where computational methods support linguistic investigation. NLP focuses more on algorithms and applications around human language."]
+];
+
+const levels = [
+  ["Phonetics and Phonology", "Knowledge about linguistic sounds, how sounds are physically formed, and how sound systems are organized."],
+  ["Morphology", "Knowledge of meaningful word components, including roots, bases, prefixes, suffixes, infixes, and morphemes."],
+  ["Syntax", "Knowledge of structural relationships between words and how words are ordered or grouped."],
+  ["Semantics", "Knowledge of literal meaning, including actions, actors, objects, roles, and meaning relationships."],
+  ["Pragmatics", "Knowledge of meaning in relation to speaker goals, intentions, politeness, indirect meaning, and real-world use."],
+  ["Discourse", "Knowledge of language units larger than one utterance, such as conversation structure, turn taking, and threads of meaning."]
+];
+
+const taskGroups = [
+  {
+    tag: "Preprocessing",
+    title: "Clean and normalize raw text.",
+    body: "Includes tokenization, lowercasing, stop word removal, punctuation removal, noise removal, stemming, and lemmatization."
+  },
+  {
+    tag: "Linguistic Analysis",
+    title: "Analyze grammar and structure.",
+    body: "Includes POS tagging, NER, chunking, syntactic parsing, and dependency parsing."
+  },
+  {
+    tag: "Semantic / Higher-Level",
+    title: "Capture meaning and context.",
+    body: "Includes WSD, coreference resolution, semantic role labeling, sentiment analysis, topic modeling, classification, summarization, and machine translation."
+  }
+];
+
+const workflow = ["Data Gathering", "Preprocessing", "POS Tagging & Lemmatization", "Parsing / Chunking", "NER, WSD & Coreference", "Higher-Level Tasks"];
+
+const toolRows = [
+  ["NLTK", "Tokenization, POS tagging, NER, classification, sentiment analysis, chatbot packages.", "Recommendation systems, sentiment analysis, building chatbots.", "Easy learning and broad educational NLP toolkit."],
+  ["spaCy", "Tokenization, POS tagging, NER, classification, sentiment analysis, dependency parsing, word vectors.", "Autocomplete, autocorrect, review analysis, summarization.", "Fast, production-ready NLP."],
+  ["Gensim", "Latent semantic analysis, non-negative matrix factorization, TF-IDF.", "Document vectors, text similarity, text summarization, topic modeling.", "Topic modeling and similarity specialist."],
+  ["Pattern", "Tokenization, POS tagging, NER, parsing, sentiment analysis.", "Spelling correction, SEO, sentiment analysis.", "Straightforward syntax for student-friendly NLP work."],
+  ["TextBlob", "POS tagging, noun phrase extraction, sentiment analysis, classification, translation, parsing, WordNet integration.", "Sentiment analysis, spelling correction, translation and language detection.", "Simple text processing built on friendly APIs."]
+];
+
+const posCards = [
+  ["Syntax", "Sentence structure: how words relate grammatically."],
+  ["Morphology", "Word structure: how words are formed from morphemes."],
+  ["Morpheme", "The smallest meaning-bearing unit in a language. Example: un- + happy + -ness."],
+  ["POS Tagging", "Labeling each word with a grammatical category such as noun, verb, adjective, adverb, determiner, or preposition."],
+  ["Penn Treebank Tags", "Common tags include NN for noun, VB for verb, JJ for adjective, RB for adverb, and IN for preposition."],
+  ["Ambiguity", "A word can have different POS tags depending on context, such as 'book' as noun or verb, or 'Can you can a can?'."]
+];
+
+const posRows = [
+  ["Rule-Based", "Uses hand-crafted rules and dictionary lookups. Example: words ending in -ly are often adverbs.", "Explainable and fast.", "Needs linguistic expertise and may handle context poorly."],
+  ["Statistical", "Uses probabilities learned from annotated corpora, such as HMMs and CRFs.", "Good general-purpose tagging.", "Usually handles local context more than global meaning."],
+  ["Neural Network-Based", "Uses RNNs, LSTMs, Bi-LSTMs, or Transformers to learn context from raw text.", "High accuracy and strong context handling.", "Less transparent and can be slower unless optimized."]
+];
+
+const modelCards = [
+  ["Language Model", "A model that predicts how likely a sentence is or what word is likely to come next."],
+  ["N-gram", "A sequence of N words. Unigram: one word. Bigram: two words. Trigram: three words."],
+  ["N-gram Probability", "A bigram model approximates sentence probability by multiplying conditional probabilities such as P(love | I) and P(pizza | love)."],
+  ["N-gram Limits", "Unseen n-grams get zero probability, context is fixed to N-1 words, and the model does not deeply understand meaning."],
+  ["Large Language Models", "Models such as GPT, BERT, and LLaMA trained on massive corpora using neural networks and Transformers."],
+  ["GPT vs BERT", "GPT is decoder-based and predicts the next word left-to-right. BERT is encoder-based and uses bidirectional context to predict masked words."]
+];
+
+const smoothingCards = [
+  ["Smoothing", "Adjusts probabilities so unseen n-grams get non-zero probability."],
+  ["Laplace / Add-One", "Adds 1 to all counts. Simple and avoids zero probability, but can overestimate unseen events."],
+  ["Add-k", "Adds a smaller value such as 0.1 instead of 1 to reduce over-adjustment."],
+  ["Good-Turing", "Uses the frequency of rare events to redistribute probability mass to rare and unseen events."],
+  ["Kneser-Ney", "Considers how many unique contexts a word appears in, not only raw frequency."],
+  ["Backoff", "Uses lower-order n-grams when a higher-order n-gram is unseen."],
+  ["Interpolation", "Blends unigram, bigram, and trigram probabilities using weights."]
+];
+
+const pipelineCards = [
+  ["1", "Fundamentals", "Know NLP, natural language, alphabet, string, word, and formal language."],
+  ["2", "Levels", "Memorize phonetics, morphology, syntax, semantics, pragmatics, and discourse."],
+  ["3", "Tasks", "Separate preprocessing, linguistic analysis, and semantic/higher-level tasks."],
+  ["4", "Tools", "Know NLTK, spaCy, Gensim, Pattern, and TextBlob."],
+  ["5", "Week 3", "Master POS tagging, morphology, morphemes, and tagging techniques."],
+  ["6", "Models", "Study n-grams, smoothing, GPT, BERT, and LLM differences."]
+];
+
+const glossary = [
+  ["NLP", "A branch of AI enabling computers to understand, interpret, and generate human language.", ["fundamentals"]],
+  ["Natural Language", "Human language such as English, Tagalog, Spanish, or Chinese.", ["fundamentals"]],
+  ["Alphabet", "A finite, non-empty set of symbols.", ["fundamentals"]],
+  ["String", "A sequence of characters or symbols.", ["fundamentals"]],
+  ["Word", "A meaningful recognized sequence of characters in a natural language; in formal language theory, any finite string over an alphabet.", ["fundamentals"]],
+  ["Formal Language", "A set of strings formed from an alphabet.", ["fundamentals"]],
+  ["Language Processing", "Analyzing or manipulating language in human or computational contexts.", ["fundamentals"]],
+  ["Computational Linguistics", "A discipline using computational methods to study language.", ["fundamentals"]],
+  ["Phonetics and Phonology", "Knowledge about linguistic sounds and their systems.", ["levels"]],
+  ["Morphology", "Knowledge of meaningful word components.", ["levels", "pos"]],
+  ["Syntax", "Knowledge of structural relationships between words.", ["levels", "pos"]],
+  ["Semantics", "Knowledge of literal meaning.", ["levels", "tasks"]],
+  ["Pragmatics", "Knowledge of meaning relative to speaker goals and intentions.", ["levels"]],
+  ["Discourse", "Knowledge of linguistic units larger than one utterance.", ["levels"]],
+  ["Tokenization", "Splitting text into words, sentences, punctuation marks, or symbols.", ["tasks"]],
+  ["Token", "The smallest unit treated separately during language processing.", ["tasks"]],
+  ["Stemming", "Reducing words to root form with rule-based trimming; faster but less accurate.", ["tasks", "pos"]],
+  ["Lemmatization", "Converting words to dictionary form using grammar, POS, and dictionaries.", ["tasks", "pos"]],
+  ["Lowercasing", "Converting text to lowercase to ensure uniformity.", ["tasks"]],
+  ["Stop Words", "Common words such as the, is, in, and on that often add little meaning.", ["tasks"]],
+  ["Punctuation Removal", "Deleting punctuation marks from text.", ["tasks"]],
+  ["Noise Removal", "Removing irrelevant content such as URLs, HTML tags, or special characters.", ["tasks"]],
+  ["POS Tagging", "Assigning grammatical labels to words.", ["tasks", "pos"]],
+  ["NER", "Named Entity Recognition; identifying names of people, places, organizations, dates, and similar entities.", ["tasks"]],
+  ["Chunking", "Grouping words into shallow phrases such as noun phrases.", ["tasks", "pos"]],
+  ["Syntactic Parsing", "Building a full parse tree of a sentence.", ["tasks", "pos"]],
+  ["Dependency Parsing", "Showing grammatical relationships such as subject, object, and modifier.", ["tasks", "pos"]],
+  ["WSD", "Word Sense Disambiguation; selecting the correct meaning of an ambiguous word from context.", ["tasks"]],
+  ["Coreference Resolution", "Finding which expressions refer to the same entity.", ["tasks"]],
+  ["Semantic Role Labeling", "Identifying roles such as agent, action, patient, theme, and recipient.", ["tasks"]],
+  ["Sentiment Analysis", "Detecting positive, negative, or emotional opinion in text.", ["tasks"]],
+  ["Topic Modeling", "Extracting hidden themes from a collection of documents.", ["tasks", "tools"]],
+  ["Text Classification", "Assigning categories such as Spam or Not Spam to text.", ["tasks"]],
+  ["Text Summarization", "Producing a shorter version while preserving meaning.", ["tasks", "tools"]],
+  ["Machine Translation", "Converting text from one language to another.", ["tasks"]],
+  ["NLTK", "Educational Python NLP toolkit known for ease of use.", ["tools"]],
+  ["spaCy", "Fast, production-ready Python NLP library.", ["tools"]],
+  ["Gensim", "Python framework for topic modeling and similarity detection.", ["tools"]],
+  ["Pattern", "NLP framework with straightforward syntax for scientific and non-scientific tasks.", ["tools"]],
+  ["TextBlob", "Python library for processing textual data with simple APIs.", ["tools"]],
+  ["Morpheme", "Smallest unit of language that carries meaning.", ["pos"]],
+  ["Root / Base", "Main part of a word before affixes are attached.", ["pos"]],
+  ["Affix", "A prefix, suffix, or infix attached to a root to modify meaning or function.", ["pos"]],
+  ["Inflection", "Morphological process changing tense, number, or grammatical form without creating a new word category.", ["pos"]],
+  ["Derivation", "Morphological process that creates a new word or semantic shift.", ["pos"]],
+  ["Penn Treebank", "A well-known corpus and tag set for sequence labeling evaluation.", ["pos"]],
+  ["Rule-Based Tagging", "POS tagging with hand-crafted linguistic rules and dictionary lookups.", ["pos"]],
+  ["Statistical Tagging", "POS tagging using probabilities learned from annotated corpora, such as HMMs or CRFs.", ["pos"]],
+  ["Neural POS Tagging", "POS tagging using deep learning models such as RNNs, LSTMs, Bi-LSTMs, and Transformers.", ["pos"]],
+  ["Corpus", "A collection of written texts used for linguistic or NLP analysis.", ["pos", "models"]],
+  ["Language Model", "A model that estimates sentence probability or predicts the next word.", ["models"]],
+  ["N-gram", "A sequence of N words.", ["models"]],
+  ["Unigram", "A one-word sequence.", ["models"]],
+  ["Bigram", "A two-word sequence.", ["models"]],
+  ["Trigram", "A three-word sequence.", ["models"]],
+  ["Data Sparsity", "The problem where many possible word combinations are missing from training data.", ["models"]],
+  ["Zero Probability", "The issue where an unseen n-gram receives probability zero.", ["models"]],
+  ["Smoothing", "Assigning non-zero probabilities to unseen n-grams.", ["models"]],
+  ["Laplace Smoothing", "Add-one smoothing that adds 1 to all counts.", ["models"]],
+  ["Add-k Smoothing", "A generalized additive smoothing method using a small value k.", ["models"]],
+  ["Good-Turing Smoothing", "Smoothing that redistributes probability mass based on rare event counts.", ["models"]],
+  ["Kneser-Ney Smoothing", "Smoothing that considers how many unique contexts a word appears in.", ["models"]],
+  ["Backoff", "Using lower-order n-grams when higher-order n-grams are unseen.", ["models"]],
+  ["Interpolation", "Combining unigram, bigram, and trigram probabilities with weights.", ["models"]],
+  ["LLM", "Large Language Model trained on massive corpora with deep learning to capture context and semantics.", ["models"]],
+  ["Transformer", "Neural architecture using attention mechanisms to model context.", ["models"]],
+  ["GPT", "Decoder-based transformer trained for next-word prediction and text generation.", ["models"]],
+  ["BERT", "Encoder-based transformer trained with bidirectional context and masked language modeling.", ["models"]],
+  ["Embeddings", "Vector representations that help models handle meaning and unseen words.", ["models"]]
+];
+
+function q(source, text, opts, answer, exp) {
+  return { source, text, opts, answer, exp };
+}
+
+const quiz1 = [
+  q("Quiz 1", "Which linguistic knowledge concerns the speaker's intentions and goals?", ["Morphology", "Syntax", "Semantics", "Pragmatics"], "Pragmatics", "Pragmatics studies meaning in relation to speaker goals, intentions, and use."),
+  q("Quiz 1", "Which statement about lemmatization is correct?", ["Splits text into tokens", "Removes punctuation", "Faster than stemming", "Uses dictionaries and grammatical information"], "Uses dictionaries and grammatical information", "Lemmatization uses dictionary form, grammar, and often POS information."),
+  q("Quiz 1", "In 'Barack Obama was born in Hawaii,' which NLP task identifies 'Hawaii' as a location?", ["Parsing", "POS Tagging", "Named Entity Recognition", "Classification"], "Named Entity Recognition", "NER identifies entities such as locations, people, and organizations."),
+  q("Quiz 1", "Which linguistic knowledge helps a machine determine the structural relationship among words?", ["Semantics", "Pragmatics", "Syntax", "Morphology"], "Syntax", "Syntax concerns word order and structural relationships."),
+  q("Quiz 1", "In NLP, a token is:", ["A database record", "A complete paragraph", "A syntax tree", "The smallest unit treated separately during processing"], "The smallest unit treated separately during processing", "Tokens are the pieces NLP systems process separately."),
+  q("Quiz 1", "Removing commas, periods, and question marks is called:", ["NER", "Classification", "Punctuation Removal", "Parsing"], "Punctuation Removal", "Punctuation removal deletes marks like commas and periods."),
+  q("Quiz 1", "Which knowledge requirement deals with the meaningful components of words?", ["Pragmatics", "Discourse", "Syntax", "Morphology"], "Morphology", "Morphology studies meaningful word parts."),
+  q("Quiz 1", "Which preprocessing task reduces words to their root form?", ["Chunking", "POS Tagging", "Stemming", "Parsing"], "Stemming", "Stemming trims words toward a root form."),
+  q("Quiz 1", "Which NLP task assigns categories such as Spam or Not Spam?", ["Text Classification", "WSD", "Parsing", "Topic Modeling"], "Text Classification", "Text classification assigns labels or categories to documents."),
+  q("Quiz 1", "Which preprocessing task splits text into words or sentences?", ["Lemmatization", "Parsing", "Tokenization", "Classification"], "Tokenization", "Tokenization breaks text into smaller units."),
+  q("Quiz 1", "Why is lowercasing commonly performed?", ["To ensure text uniformity", "To identify names", "To summarize documents", "To translate text"], "To ensure text uniformity", "Lowercasing normalizes text representation."),
+  q("Quiz 1", "Which NLP task determines the correct meaning of an ambiguous word?", ["Parsing", "Classification", "NER", "Word Sense Disambiguation (WSD)"], "Word Sense Disambiguation (WSD)", "WSD chooses the intended sense based on context."),
+  q("Quiz 1", "Determining whether 'bank' refers to a riverbank or financial institution is:", ["Parsing", "Chunking", "Word Sense Disambiguation", "Sentiment Analysis"], "Word Sense Disambiguation", "This is a classic WSD example."),
+  q("Quiz 1", "Words such as 'the,' 'is,' and 'on' are called:", ["Chunks", "Stop Words", "Entities", "Tokens"], "Stop Words", "Stop words are common function words that may add little meaning in some tasks."),
+  q("Quiz 1", "Which NLP task identifies names of people, places, and organizations?", ["Topic Modeling", "Parsing", "Named Entity Recognition (NER)", "Sentiment Analysis"], "Named Entity Recognition (NER)", "NER extracts named entities."),
+  q("Quiz 1", "Which NLP task discovers hidden themes in a collection of documents?", ["Classification", "Translation", "Topic Modeling", "Parsing"], "Topic Modeling", "Topic modeling finds abstract themes in document collections."),
+  q("Quiz 1", "'John loves his dog. He walks it daily.' Which task identifies that 'it' refers to 'dog'?", ["Classification", "Coreference Resolution", "NER", "Parsing"], "Coreference Resolution", "Coreference resolution links mentions to the same entity."),
+  q("Quiz 1", "A machine's ability to recognize spoken words from an audio signal relies primarily on:", ["Pragmatics", "Discourse", "Semantics", "Phonetics and Phonology"], "Phonetics and Phonology", "Speech recognition depends heavily on sound knowledge."),
+  q("Quiz 1", "Identifying the action, actor, and object in a sentence is related to:", ["Syntax", "Morphology", "Pragmatics", "Semantics"], "Semantics", "Semantic analysis captures meaning roles such as action, actor, and object."),
+  q("Quiz 1", "Translating 'Bonjour' into 'Hello' is an example of:", ["Machine Translation", "NER", "Sentiment Analysis", "Topic Modeling"], "Machine Translation", "Machine translation converts text between languages.")
+];
+
+const fullReview = [
+  ...quiz1,
+  q("Full Review", "Which field is NLP located between according to the introduction slides?", ["Computer Science/AI and Linguistics", "Biology and Chemistry", "Networking and Hardware", "Accounting and Statistics"], "Computer Science/AI and Linguistics", "NLP sits at the intersection of AI/computer science and linguistics."),
+  q("Full Review", "What is the formal definition of a language?", ["A set of strings over an alphabet", "A list of only meaningful dictionary words", "A speech signal only", "A tree of syntactic dependencies"], "A set of strings over an alphabet", "In formal language theory, a language is a set of strings from an alphabet."),
+  q("Full Review", "Which task groups words into noun phrases rather than building a full parse tree?", ["Chunking", "Machine Translation", "Topic Modeling", "Noise Removal"], "Chunking", "Chunking or shallow parsing groups words into chunks."),
+  q("Full Review", "Which task shows relationships like subject, object, and modifier?", ["Dependency Parsing", "Lowercasing", "Stemming", "Sentiment Analysis"], "Dependency Parsing", "Dependency parsing marks grammatical relationships between words."),
+  q("Full Review", "Which library is designed to be fast and production-ready?", ["spaCy", "Pattern", "Gensim", "TextBlob"], "spaCy", "spaCy focuses on production use and speed."),
+  q("Full Review", "Which library is especially associated with topic modeling and similarity detection?", ["Gensim", "NLTK", "TextBlob", "Pattern"], "Gensim", "Gensim specializes in topic modeling and similarity."),
+  q("Full Review", "Which TextBlob feature is specifically mentioned in the tools notes?", ["Noun phrase extraction", "Packet switching", "GPU scheduling", "Cache coherency"], "Noun phrase extraction", "TextBlob includes noun phrase extraction."),
+  q("Full Review", "What is POS tagging?", ["Assigning grammatical categories to words", "Removing URLs from text", "Compressing documents", "Translating all words"], "Assigning grammatical categories to words", "POS tagging labels words as noun, verb, adjective, and so on."),
+  q("Full Review", "Which POS tag is commonly used for adjectives in Penn Treebank-style tags?", ["JJ", "NN", "VB", "IN"], "JJ", "JJ marks adjectives."),
+  q("Full Review", "Which POS tagging technique uses hand-crafted linguistic rules?", ["Rule-Based Tagging", "Statistical Tagging", "Neural Tagging", "Masked Modeling"], "Rule-Based Tagging", "Rule-based tagging depends on rules and dictionary lookups."),
+  q("Full Review", "Which statistical POS models were mentioned in the slides?", ["HMMs and CRFs", "GPT and BERT only", "Kneser-Ney and Backoff", "TF-IDF and LSA only"], "HMMs and CRFs", "The statistical tagging slide mentions Hidden Markov Models and Conditional Random Fields."),
+  q("Full Review", "Which neural model reads sequences in both directions for better context?", ["Bi-LSTM", "Unigram", "Porter Stemmer", "Laplace Model"], "Bi-LSTM", "Bi-LSTM uses forward and backward sequence information."),
+  q("Full Review", "What is the smallest meaning-bearing unit in language?", ["Morpheme", "Token only", "Corpus", "Trigram"], "Morpheme", "A morpheme is the smallest unit that carries meaning."),
+  q("Full Review", "What type of morpheme is 'un-' in 'unhappy'?", ["Prefix", "Suffix", "Root", "Corpus"], "Prefix", "A prefix attaches before the root."),
+  q("Full Review", "Which morphological process changes tense, number, or grammatical form?", ["Inflection", "Derivation", "NER", "Interpolation"], "Inflection", "Inflection changes grammatical features like number or tense."),
+  q("Full Review", "Which morphological process creates a new word or semantic shift?", ["Derivation", "Inflection", "Lowercasing", "Parsing"], "Derivation", "Derivation can create new words such as happy -> unhappy."),
+  q("Full Review", "Which method may produce non-words because it trims by rules?", ["Stemming", "Lemmatization", "NER", "Dependency Parsing"], "Stemming", "Stemming is fast but can produce invalid forms."),
+  q("Full Review", "Which method uses WordNet Lemmatizer as an example tool?", ["Lemmatization", "Punctuation Removal", "Backoff", "NER"], "Lemmatization", "The slides list WordNet Lemmatizer under lemmatization."),
+  q("Full Review", "What does a language model predict?", ["How likely a sentence or next word is", "Only speaker age", "Only punctuation location", "Only HTML tags"], "How likely a sentence or next word is", "Language models estimate sentence naturalness and next-word probabilities."),
+  q("Full Review", "What is a bigram?", ["A two-word sequence", "A one-word sequence", "A three-word sequence", "A whole document"], "A two-word sequence", "A bigram contains two words."),
+  q("Full Review", "What is a trigram?", ["A three-word sequence", "A two-character alphabet", "A POS tag only", "A full parse tree"], "A three-word sequence", "A trigram contains three words."),
+  q("Full Review", "What is the main limitation of unseen n-grams?", ["They can receive zero probability", "They always improve probability", "They create perfect translations", "They remove all ambiguity"], "They can receive zero probability", "Unseen combinations cause the zero-probability problem."),
+  q("Full Review", "What is smoothing used for?", ["Handling zero probabilities in n-gram models", "Turning speech into sound waves", "Replacing all parsing", "Deleting all stop words"], "Handling zero probabilities in n-gram models", "Smoothing assigns non-zero probabilities to unseen n-grams."),
+  q("Full Review", "Which smoothing method adds 1 to all counts?", ["Laplace smoothing", "Good-Turing smoothing", "Kneser-Ney smoothing", "Backoff"], "Laplace smoothing", "Laplace or add-one smoothing adds 1 to every count."),
+  q("Full Review", "What is Add-k smoothing?", ["Adding a small value k such as 0.1 to counts", "Always adding exactly 1", "Deleting rare events", "Using only trigrams"], "Adding a small value k such as 0.1 to counts", "Add-k generalizes add-one smoothing with a smaller constant."),
+  q("Full Review", "Which smoothing method looks at how often rare events occur?", ["Good-Turing", "Lowercasing", "Chunking", "POS Tagging"], "Good-Turing", "Good-Turing adjusts counts based on rare event frequencies."),
+  q("Full Review", "Which smoothing method considers the number of unique contexts a word appears in?", ["Kneser-Ney", "Laplace only", "Stemming", "Rule-based tagging"], "Kneser-Ney", "Kneser-Ney uses continuation or context diversity intuition."),
+  q("Full Review", "What does backoff do when a trigram is unseen?", ["Uses lower-order n-grams such as bigrams or unigrams", "Assigns every word POS tag NN", "Deletes the sentence", "Translates the sentence"], "Uses lower-order n-grams such as bigrams or unigrams", "Backoff uses what it knows at lower n-gram orders."),
+  q("Full Review", "What does interpolation do?", ["Blends unigram, bigram, and trigram probabilities with weights", "Chooses only the highest-order n-gram", "Removes all rare words", "Builds a parse tree"], "Blends unigram, bigram, and trigram probabilities with weights", "Interpolation combines different n-gram levels."),
+  q("Full Review", "Which statement correctly compares GPT and BERT?", ["GPT is decoder-based for next-word generation, while BERT is encoder-based and bidirectional", "GPT is a smoothing method, while BERT is a stemming algorithm", "GPT only removes punctuation, while BERT only removes stop words", "GPT is a topic model, while BERT is a dictionary"], "GPT is decoder-based for next-word generation, while BERT is encoder-based and bidirectional", "Both are Transformer-based LLMs, but GPT is decoder-style generation and BERT is encoder-style bidirectional understanding."),
+  q("Full Review", "Which model is decoder-based and predicts the next word left-to-right?", ["GPT", "BERT", "Gensim", "NLTK"], "GPT", "GPT is a decoder-based causal language model."),
+  q("Full Review", "Which model is encoder-based and bidirectional?", ["BERT", "GPT", "TextBlob", "Pattern"], "BERT", "BERT reads left and right context with an encoder."),
+  q("Full Review", "Which BERT training objective was mentioned?", ["Masked language modeling", "Only next-word prediction", "Only stemming", "Only stop word removal"], "Masked language modeling", "BERT predicts masked words using full sentence context."),
+  q("Full Review", "Why do LLMs handle long-range dependencies better than n-grams?", ["They use transformers and attention over longer context", "They use only fixed N-1 word windows", "They never train on corpora", "They delete all unseen words"], "They use transformers and attention over longer context", "Transformers model broader context than fixed n-gram windows."),
+  q("Full Review", "Which task is useful for detecting opinions in product reviews?", ["Sentiment Analysis", "Phonology", "Alphabet definition", "Laplace counting"], "Sentiment Analysis", "Sentiment analysis detects emotion or polarity."),
+  q("Full Review", "Which task converts 'Bonjour' to 'Hello'?", ["Machine Translation", "Coreference Resolution", "Syntactic Parsing", "Stop Word Removal"], "Machine Translation", "Machine translation converts text between languages."),
+  q("Full Review", "Which workflow step typically comes before POS tagging?", ["Preprocessing", "Question answering", "Final summarization only", "BERT fine-tuning only"], "Preprocessing", "Raw text is usually cleaned and tokenized before POS tagging."),
+  q("Full Review", "Which task identifies that 'He' refers to 'John'?", ["Coreference Resolution", "Topic Modeling", "Punctuation Removal", "Add-k Smoothing"], "Coreference Resolution", "Coreference links pronouns and noun phrases to entities."),
+  q("Full Review", "Which application was listed as a conversational agent component?", ["Speech recognition", "Cache coherency", "Packet routing", "Compiler linking"], "Speech recognition", "Conversational agents include speech recognition, language analysis, dialogue processing, retrieval, and text-to-speech."),
+  q("Full Review", "What is data sparsity in n-gram language models?", ["Many possible word combinations never appear in training data", "Every sentence appears frequently", "All words have equal meaning", "All tokens are punctuation"], "Many possible word combinations never appear in training data", "Data sparsity creates many missing n-grams."),
+  q("Full Review", "Which method converts documents to vectors and finds text similarity?", ["Gensim", "spaCy only", "Pattern only", "No NLP tool"], "Gensim", "Gensim is used for vectors and similarity."),
+  q("Full Review", "Which tool is commonly used for autocomplete, autocorrect, review analysis, and summarization?", ["spaCy", "Gensim only", "A router", "A compiler"], "spaCy", "The notes list these as spaCy use cases."),
+  q("Full Review", "Which framework is described as valuable to students because of straightforward syntax?", ["Pattern", "BERT", "GPT", "Kneser-Ney"], "Pattern", "Pattern is noted for straightforward syntax and student value."),
+  q("Full Review", "Which task removes URLs and HTML tags?", ["Noise Removal", "Text Classification", "Semantic Role Labeling", "Good-Turing"], "Noise Removal", "Noise removal eliminates irrelevant characters and markup.")
+].slice(0, 50);
+
+const quizModes = [
+  { id: "quiz1", title: "Quiz 1", meta: "20 questions", desc: "Your exact Quiz 1 question set with shuffled choices.", build: () => buildQuiz(quiz1) },
+  { id: "full50", title: "Full Review 50", meta: "50 questions", desc: "Covers definitions, task categories, tools, POS, morphology, n-grams, LLMs, and smoothing.", build: () => buildQuiz(fullReview) },
+  { id: "mixed30", title: "Quick Mixed 30", meta: "30 questions", desc: "A shorter random drill from the full review pool.", build: () => buildQuiz(shuffle(fullReview).slice(0, 30)) }
+];
+
+let activeSection = "overview";
+let glossFilter = "all";
+let flashFilter = "all";
+let flashDeck = [];
+let flashIndex = 0;
+let flashFlipped = false;
+let quizState = { mode: null, questions: [], index: 0, score: 0, answered: false, misses: [] };
+
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildQuiz(items) {
+  return shuffle(items).map(item => {
+    const shuffled = shuffle(item.opts);
+    return { ...item, opts: shuffled, ans: shuffled.indexOf(item.answer) };
+  });
+}
+
+function esc(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function renderNav() {
+  const nav = document.getElementById("nav");
+  nav.innerHTML = navItems.map(([id, label], i) => `
+    <button class="nav-btn ${id === activeSection ? "active" : ""}" data-section="${id}">
+      <span class="nav-num">${String(i + 1).padStart(2, "0")}</span>
+      <span class="nav-label">${esc(label)}</span>
+    </button>
+  `).join("");
+  nav.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => setSection(btn.dataset.section)));
+}
+
+function setSection(id) {
+  activeSection = id;
+  document.querySelectorAll(".section").forEach(section => section.classList.toggle("active", section.id === "section-" + id));
+  document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.section === id));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function cardHtml(item) {
+  return `<article class="card"><div class="tag">${esc(item[0])}</div><h3>${esc(item[0])}</h3><p>${esc(item[1])}</p></article>`;
+}
+
+function renderContent() {
+  document.getElementById("pipeline-cards").innerHTML = pipelineCards.map(([num, title, body]) => `<article class="card compact"><div class="tag">${num}</div><h3>${esc(title)}</h3><p>${esc(body)}</p></article>`).join("");
+  document.getElementById("fundamental-cards").innerHTML = fundamentals.map(cardHtml).join("");
+  document.getElementById("level-cards").innerHTML = levels.map(cardHtml).join("");
+  document.getElementById("task-cards").innerHTML = taskGroups.map(item => `<article class="card"><div class="tag">${esc(item.tag)}</div><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></article>`).join("");
+  document.getElementById("workflow-cards").innerHTML = workflow.map((item, i) => `<article class="card compact"><div class="tag">${String(i + 1).padStart(2, "0")}</div><h3>${esc(item)}</h3><p>${esc(i === 0 ? "Start with raw text." : i === workflow.length - 1 ? "Perform tasks like sentiment, classification, summarization, and translation." : "Prepare structure for the next stage.")}</p></article>`).join("");
+  document.getElementById("tools-table").innerHTML = toolRows.map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("");
+  document.getElementById("pos-cards").innerHTML = posCards.map(cardHtml).join("");
+  document.getElementById("pos-table").innerHTML = posRows.map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("");
+  document.getElementById("model-cards").innerHTML = modelCards.map(cardHtml).join("");
+  document.getElementById("smooth-cards").innerHTML = smoothingCards.map(cardHtml).join("");
+  document.getElementById("gloss-count").textContent = glossary.length;
+}
+
+function renderGlossary() {
+  const query = document.getElementById("gloss-search").value.trim().toLowerCase();
+  const filtered = glossary.filter(([term, def, tags]) => {
+    const matchesFilter = glossFilter === "all" || tags.includes(glossFilter);
+    const haystack = [term, def, tags.join(" ")].join(" ").toLowerCase();
+    return matchesFilter && (!query || haystack.includes(query));
+  });
+  document.getElementById("gloss-list").innerHTML = filtered.map(([term, def, tags]) => `
+    <article class="gloss">
+      <div class="gloss-top">
+        <div class="gloss-term">${esc(term)}</div>
+        <div class="gloss-tags">${tags.map(tag => `<span class="gloss-tag">${esc(tag)}</span>`).join("")}</div>
+      </div>
+      <div class="gloss-def">${esc(def)}</div>
+    </article>
+  `).join("") || `<div class="card"><p>No matching glossary terms.</p></div>`;
+}
+
+function bindGlossary() {
+  document.getElementById("gloss-search").addEventListener("input", renderGlossary);
+  document.querySelectorAll("#section-glossary .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      glossFilter = btn.dataset.filter;
+      document.querySelectorAll("#section-glossary .chip").forEach(item => item.classList.toggle("active", item === btn));
+      renderGlossary();
+    });
+  });
+}
+
+function buildFlashDeck() {
+  flashDeck = glossary
+    .filter(([, , tags]) => flashFilter === "all" || tags.includes(flashFilter))
+    .map(([term, def]) => ({ term, def }));
+  flashIndex = Math.min(flashIndex, Math.max(0, flashDeck.length - 1));
+  flashFlipped = false;
+}
+
+function renderFlash() {
+  if (!flashDeck.length) buildFlashDeck();
+  const card = flashDeck[flashIndex];
+  document.getElementById("flash-label").textContent = flashFlipped ? "definition" : "term";
+  document.getElementById("flash-front").textContent = card ? card.term : "No terms";
+  document.getElementById("flash-back").textContent = card ? card.def : "";
+  document.getElementById("flash-front").style.display = flashFlipped ? "none" : "block";
+  document.getElementById("flash-back").style.display = flashFlipped ? "block" : "none";
+  document.getElementById("flash-count").textContent = card ? `${flashIndex + 1} / ${flashDeck.length} terms` : "0 terms";
+}
+
+function bindFlash() {
+  const card = document.getElementById("flash-card");
+  card.addEventListener("click", () => { flashFlipped = !flashFlipped; renderFlash(); });
+  card.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      flashFlipped = !flashFlipped;
+      renderFlash();
+    }
+  });
+  document.getElementById("flash-next").addEventListener("click", () => {
+    flashIndex = (flashIndex + 1) % flashDeck.length;
+    flashFlipped = false;
+    renderFlash();
+  });
+  document.getElementById("flash-prev").addEventListener("click", () => {
+    flashIndex = (flashIndex - 1 + flashDeck.length) % flashDeck.length;
+    flashFlipped = false;
+    renderFlash();
+  });
+  document.getElementById("flash-shuffle").addEventListener("click", () => {
+    flashDeck = shuffle(flashDeck);
+    flashIndex = 0;
+    flashFlipped = false;
+    renderFlash();
+  });
+  document.querySelectorAll(".flash-filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      flashFilter = btn.dataset.filter;
+      document.querySelectorAll(".flash-filter").forEach(item => item.classList.toggle("active", item === btn));
+      buildFlashDeck();
+      renderFlash();
+    });
+  });
+}
+
+function renderQuizModes() {
+  document.getElementById("quiz-modes").innerHTML = quizModes.map(mode => `
+    <button class="mode-card" data-mode="${mode.id}">
+      <span><span class="mode-title">${esc(mode.title)}</span><span class="mode-meta">${esc(mode.meta)}</span></span>
+      <span class="mode-desc">${esc(mode.desc)}</span>
+    </button>
+  `).join("");
+  document.querySelectorAll(".mode-card").forEach(card => card.addEventListener("click", () => startQuiz(card.dataset.mode)));
+}
+
+function startQuiz(modeId) {
+  const mode = quizModes.find(item => item.id === modeId);
+  quizState = { mode, questions: mode.build(), index: 0, score: 0, answered: false, misses: [] };
+  document.querySelectorAll(".mode-card").forEach(card => card.classList.toggle("active", card.dataset.mode === modeId));
+  document.getElementById("quiz-panel").style.display = "block";
+  document.getElementById("quiz-result").style.display = "none";
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const state = quizState;
+  if (!state.mode) return;
+  if (state.index >= state.questions.length) {
+    showResult();
+    return;
+  }
+  const item = state.questions[state.index];
+  state.answered = false;
+  document.getElementById("quiz-progress").style.width = Math.round((state.index / state.questions.length) * 100) + "%";
+  document.getElementById("quiz-meta").textContent = `${state.mode.title} | Question ${state.index + 1} of ${state.questions.length}`;
+  document.getElementById("quiz-question").textContent = item.text;
+  document.getElementById("quiz-feedback").style.display = "none";
+  document.getElementById("quiz-feedback").innerHTML = "";
+  document.getElementById("quiz-score").textContent = `Score: ${state.score}`;
+  document.getElementById("quiz-next").disabled = true;
+  document.getElementById("quiz-next").textContent = state.index === state.questions.length - 1 ? "Finish" : "Next";
+  document.getElementById("quiz-options").innerHTML = item.opts.map((option, index) => `
+    <button class="option" data-option="${index}">
+      <span class="letter">${String.fromCharCode(65 + index)}</span>
+      <span>${esc(option)}</span>
+    </button>
+  `).join("");
+  document.querySelectorAll(".option").forEach(btn => btn.addEventListener("click", () => answerQuestion(Number(btn.dataset.option))));
+}
+
+function answerQuestion(choice) {
+  const state = quizState;
+  if (state.answered) return;
+  const item = state.questions[state.index];
+  state.answered = true;
+  const correct = choice === item.ans;
+  if (correct) state.score++;
+  else state.misses.push({ item, choice });
+  document.querySelectorAll(".option").forEach((btn, index) => {
+    btn.disabled = true;
+    if (index === item.ans) btn.classList.add("correct");
+    if (index === choice && index !== item.ans) btn.classList.add("wrong");
+  });
+  const fb = document.getElementById("quiz-feedback");
+  fb.style.display = "block";
+  fb.innerHTML = `<b>${correct ? "Correct." : "Incorrect."}</b> ${esc(item.exp)}`;
+  document.getElementById("quiz-score").textContent = `Score: ${state.score}`;
+  document.getElementById("quiz-next").disabled = false;
+}
+
+function nextQuestion() {
+  if (!quizState.mode) {
+    startQuiz("quiz1");
+    return;
+  }
+  if (!quizState.answered) return;
+  quizState.index++;
+  renderQuestion();
+}
+
+function showResult() {
+  const total = quizState.questions.length;
+  const pct = Math.round((quizState.score / total) * 100);
+  document.getElementById("quiz-progress").style.width = "100%";
+  document.getElementById("quiz-panel").style.display = "none";
+  document.getElementById("quiz-result").style.display = "block";
+  document.getElementById("result-num").textContent = `${quizState.score} / ${total}`;
+  document.getElementById("result-msg").textContent = `${pct}% - ${pct >= 90 ? "Excellent command of the reviewer." : pct >= 75 ? "Solid work. Review the missed terms." : pct >= 60 ? "Good start. Use flashcards before retrying." : "Go through the study tabs, then retake the quiz."}`;
+  document.getElementById("review-list").innerHTML = quizState.misses.slice(0, 10).map(({ item, choice }) => `
+    <div class="review-item"><b>${esc(item.source)}:</b> ${esc(item.text)}<br>Your answer: ${esc(item.opts[choice])}<br>Correct answer: ${esc(item.opts[item.ans])}</div>
+  `).join("") || `<div class="review-item"><b>No misses.</b> Clean run.</div>`;
+}
+
+function bindQuiz() {
+  document.getElementById("quiz-next").addEventListener("click", nextQuestion);
+  document.getElementById("result-restart").addEventListener("click", () => {
+    if (quizState.mode) startQuiz(quizState.mode.id);
+  });
+}
+
+function init() {
+  renderNav();
+  renderContent();
+  bindGlossary();
+  renderGlossary();
+  buildFlashDeck();
+  bindFlash();
+  renderFlash();
+  renderQuizModes();
+  bindQuiz();
+}
+
+init();
+</script>
+</body>
+</html>
